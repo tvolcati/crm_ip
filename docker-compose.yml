@@ -1,0 +1,85 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: evolutiondb
+      POSTGRES_USER: evolutionuser
+      POSTGRES_PASSWORD: evolutionpass
+    volumes:
+      - ./volumes/postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "evolutionuser"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  redis:
+    image: redis:7.0-alpine
+    container_name: redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./volumes/redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  evolution-api:
+    image: atendai/evolution-api:latest
+    container_name: evolution_api
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-
+￼
+￼
+￼
+￼
+￼
+@abavocadu
+￼
+Inscrever-se
+Ideia fofa, bagunça engraçada: as pegadas da família deram errado!
+Ele tentou se passar por aborígene pra enganar uma tribo… e quase deu MUITO errado!
+￼
+stopped
+    ports:
+      - "8081:8080"
+    env_file:
+      - ./configs/evolution.env
+    volumes:
+      - ./volumes/evolution_data:/evolution/store
+      - ./volumes/evolution_data:/evolution/instances
+
+  n8n:
+    image: n8nio/n8n
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    env_file:
+      - ./configs/n8n.env
+    volumes:
+      - ./volumes/n8n_data:/home/node/.n8n
+
+  baserow:
+    image: baserow/baserow:latest
+    container_name: baserow
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    env_file:
+      - ./configs/baserow.env
+    volumes:
+      - ./volumes/baserow_data:/baserow/data
